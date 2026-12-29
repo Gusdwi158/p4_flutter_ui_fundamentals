@@ -17,51 +17,81 @@ class MyApp extends StatelessWidget {
       title: 'Flutter UI Fundamentals - $studentId',
       home: Scaffold(
         appBar: AppBar(title: const Text('Flutter UI Fundamentals')),
-        body: Center(
+        body: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CircleAvatar(
-                  radius: 48,
-                  backgroundImage: const AssetImage(
-                    'assets/images/profile.jpg',
+                Card(
+                  elevation: 2,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        CircleAvatar(
+                          radius: 46,
+                          backgroundImage: const AssetImage(
+                            'assets/images/profile.jpg',
+                          ),
+                          onBackgroundImageError: (_, __) {},
+                          child: const SizedBox.shrink(),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          studentName,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          studentId,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 15),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Tertarik pada pengembangan aplikasi mobile, UI/UX interaktif, dan integrasi data.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 13),
+                        ),
+                        const SizedBox(height: 10),
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.phone_android, size: 18),
+                            SizedBox(width: 6),
+                            Text('Mobile Programming Student'),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  onBackgroundImageError: (_, __) {},
-                  child: const SizedBox.shrink(),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  studentName,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+                const SizedBox(height: 14),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.blue.shade200),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Ringkasan Fokus',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text('Flutter UI & Layout'),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  studentId,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Tertarik pada pengembangan aplikasi mobile, UI/UX interaktif, dan integrasi data.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14),
-                ),
-                const SizedBox(height: 12),
-                const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.phone_android),
-                    SizedBox(width: 8),
-                    Text('Mobile Programming Student'),
-                  ],
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 14),
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
