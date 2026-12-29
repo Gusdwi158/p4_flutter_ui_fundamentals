@@ -18,24 +18,51 @@ class MyApp extends StatelessWidget {
       home: Scaffold(
         appBar: AppBar(title: const Text('Flutter UI Fundamentals')),
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '$studentId - $studentName',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircleAvatar(
+                  radius: 48,
+                  backgroundImage: const AssetImage(
+                    'assets/images/profile.jpg',
+                  ),
+                  onBackgroundImageError: (_, __) {},
+                  child: const SizedBox.shrink(),
                 ),
-              ),
-              const SizedBox(height: 12),
-              const Text('Belajar Widget Tree', style: TextStyle(fontSize: 16)),
-              const SizedBox(height: 12),
-              const Icon(Icons.widgets, size: 48),
-            ],
+                const SizedBox(height: 12),
+                Text(
+                  studentName,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  studentId,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Tertarik pada pengembangan aplikasi mobile, UI/UX interaktif, dan integrasi data.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14),
+                ),
+                const SizedBox(height: 12),
+                const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.phone_android),
+                    SizedBox(width: 8),
+                    Text('Mobile Programming Student'),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
