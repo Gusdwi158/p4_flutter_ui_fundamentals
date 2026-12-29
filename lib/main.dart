@@ -61,6 +61,48 @@ class MyApp extends StatelessWidget {
                     Text('Mobile Programming Student'),
                   ],
                 ),
+                const SizedBox(height: 24),
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    Column(
+                      children: [
+                        Text(
+                          '8',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text('Widget'),
+                      ],
+                    ),
+                    Column(
+                      children: [
+                        Text(
+                          '4',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text('Layout'),
+                      ],
+                    ),
+                    Column(
+                      children: [
+                        Text(
+                          '1',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text('State'),
+                      ],
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
