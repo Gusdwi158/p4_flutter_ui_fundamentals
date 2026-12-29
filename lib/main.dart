@@ -14,16 +14,14 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: '$studentId - $studentName',
+      title: 'Flutter UI Fundamentals - $studentId',
       home: Scaffold(
-        appBar: AppBar(
-          title: const Text('$studentId - $studentName'),
-        ),
-        body: const Center(
+        appBar: AppBar(title: const Text('Flutter UI Fundamentals')),
+        body: Center(
           child: Text(
-            '$studentId - $studentName',
+            '$studentId\n$studentName',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
           ),
         ),
       ),
