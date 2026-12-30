@@ -10,6 +10,31 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  Widget buildStatCard(String value, String label, IconData icon) {
+    return Expanded(
+      child: Card(
+        elevation: 1.5,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              Icon(icon),
+              const SizedBox(height: 6),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(label),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -92,45 +117,13 @@ class MyApp extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                Row(
                   children: [
-                    Column(
-                      children: [
-                        Text(
-                          '8',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text('Widget'),
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        Text(
-                          '4',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text('Layout'),
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        Text(
-                          '1',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text('State'),
-                      ],
-                    ),
+                    buildStatCard('8', 'Widget', Icons.widgets),
+                    const SizedBox(width: 8),
+                    buildStatCard('4', 'Layout', Icons.view_quilt),
+                    const SizedBox(width: 8),
+                    buildStatCard('1', 'State', Icons.sync),
                   ],
                 ),
               ],
