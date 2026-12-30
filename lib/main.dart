@@ -20,6 +20,8 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   late StudentFuture studentDataFuture;
+  String statusFilter = 'all';
+  String searchQuery = '';
 
   @override
   void initState() {
@@ -106,10 +108,10 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Flutter UI Fundamentals - $studentId',
+      title: 'Learning Dashboard - $studentId',
       home: Scaffold(
         appBar: AppBar(
-          title: const Text('Flutter UI Fundamentals'),
+          title: const Text('Learning Dashboard'),
           actions: [
             IconButton(
               tooltip: 'Muat ulang JSON',
@@ -184,7 +186,7 @@ class _MyAppState extends State<MyApp> {
                     final data = toJsonMap(snapshot.data);
                     final student = toJsonMap(data['student']);
                     final stats = toJsonList(data['stats']);
-                    final topics = toJsonList(data['topics']);
+                    final allTopics = toJsonList(data['topics']);
 
                     final name = (student['name'] as String?) ?? studentName;
                     final nim = (student['nim'] as String?) ?? studentId;
@@ -200,9 +202,24 @@ class _MyAppState extends State<MyApp> {
                         (student['avatar'] as String?) ??
                         'assets/images/profile.jpg';
 
-                    final completed = topics
+                    final completed = allTopics
                         .where((item) => item['done'] == true)
                         .length;
+                    final progress = allTopics.isEmpty
+                        ? 0.0
+                        : completed / allTopics.length;
+
+                    final filteredTopics = allTopics.where((item) {
+                      final isDone = item['done'] == true;
+                      if (statusFilter == 'done' && !isDone) return false;
+                      if (statusFilter == 'pending' && isDone) return false;
+                      final q = searchQuery.trim().toLowerCase();
+                      if (q.isEmpty) return true;
+                      final title = '${item['title'] ?? ''}'.toLowerCase();
+                      final subtitle = '${item['subtitle'] ?? ''}'
+                          .toLowerCase();
+                      return title.contains(q) || subtitle.contains(q);
+                    }).toList();
 
                     return SingleChildScrollView(
                       child: Column(
@@ -263,14 +280,29 @@ class _MyAppState extends State<MyApp> {
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.blue.shade200),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const Text(
-                                  'Ringkasan Fokus',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text(
+                                      'Ringkasan Fokus',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(focus),
+                                  ],
                                 ),
-                                Text(focus),
+                                const SizedBox(height: 8),
+                                LinearProgressIndicator(value: progress),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Progres: $completed/${allTopics.length} topik (${(progress * 100).round()}%)',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
                               ],
                             ),
                           ),
@@ -292,27 +324,55 @@ class _MyAppState extends State<MyApp> {
                           const GreetingCard(),
                           const SizedBox(height: 14),
                           const Text(
-                            'Daftar Topik (JSON + Validasi State)',
+                            'Learning Dashboard — Daftar Topik',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '$completed dari ${topics.length} topik selesai',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey.shade700,
+                          const SizedBox(height: 8),
+                          TextField(
+                            onChanged: (value) =>
+                                setState(() => searchQuery = value),
+                            decoration: const InputDecoration(
+                              prefixIcon: Icon(Icons.search),
+                              labelText: 'Cari topik atau deskripsi',
+                              border: OutlineInputBorder(),
                             ),
                           ),
                           const SizedBox(height: 8),
-                          if (topics.isEmpty)
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              ChoiceChip(
+                                label: Text('Semua (${allTopics.length})'),
+                                selected: statusFilter == 'all',
+                                onSelected: (_) =>
+                                    setState(() => statusFilter = 'all'),
+                              ),
+                              ChoiceChip(
+                                label: Text('Selesai ($completed)'),
+                                selected: statusFilter == 'done',
+                                onSelected: (_) =>
+                                    setState(() => statusFilter = 'done'),
+                              ),
+                              ChoiceChip(
+                                label: Text(
+                                  'Belum (${allTopics.length - completed})',
+                                ),
+                                selected: statusFilter == 'pending',
+                                onSelected: (_) =>
+                                    setState(() => statusFilter = 'pending'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          if (filteredTopics.isEmpty)
                             const Card(
                               child: Padding(
                                 padding: EdgeInsets.all(16),
                                 child: Text(
-                                  'Belum ada data topik di student_data.json.',
+                                  'Tidak ada topik yang cocok dengan filter atau pencarian.',
                                   textAlign: TextAlign.center,
                                 ),
                               ),
@@ -321,9 +381,9 @@ class _MyAppState extends State<MyApp> {
                             SizedBox(
                               height: 300,
                               child: ListView.builder(
-                                itemCount: topics.length,
+                                itemCount: filteredTopics.length,
                                 itemBuilder: (context, index) {
-                                  final item = topics[index];
+                                  final item = filteredTopics[index];
                                   final isDone = item['done'] == true;
                                   return Card(
                                     margin: const EdgeInsets.symmetric(
