@@ -1,26 +1,40 @@
 ﻿import 'package:flutter/material.dart';
 
-const studentName = 'I Kadek Agus Dwi Adnyana';
-const studentId = '2415051076';
-void main() => runApp(const MyApp());
+const String studentName = 'I Kadek Agus Dwi Adnyana';
+const String studentId = '2415051076';
+
+void main() {
+  runApp(const MyApp());
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-  Widget stat(String v, String l, IconData ic) => Expanded(
-    child: Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            Icon(ic),
-            const SizedBox(height: 6),
-            Text(v, style: const TextStyle(fontWeight: FontWeight.bold)),
-            Text(l),
-          ],
+
+  Widget buildStatCard(String value, String label, IconData icon) {
+    return Expanded(
+      child: Card(
+        elevation: 1.5,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              Icon(icon),
+              const SizedBox(height: 6),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(label),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final topics = [
@@ -35,11 +49,18 @@ class MyApp extends StatelessWidget {
         'subtitle': 'Widgets & layout',
         'done': false,
       },
-      {'title': ' - ', 'subtitle': 'Pemilik aplikasi', 'done': false},
+      {
+        'title': '$studentId - $studentName',
+        'subtitle': 'Pemilik aplikasi',
+        'done': false,
+      },
     ];
+
+    final int completed = topics.where((item) => item['done'] == true).length;
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: ' - ',
+      title: 'Flutter UI Fundamentals - $studentId',
       home: Scaffold(
         appBar: AppBar(title: const Text('Flutter UI Fundamentals')),
         body: Padding(
@@ -47,7 +68,10 @@ class MyApp extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(' - ', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                '$studentId - $studentName',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 8),
               Expanded(
                 child: SingleChildScrollView(
@@ -55,6 +79,7 @@ class MyApp extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Card(
+                        elevation: 2,
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -76,11 +101,17 @@ class MyApp extends StatelessWidget {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              Text(studentId, textAlign: TextAlign.center),
+                              const SizedBox(height: 4),
+                              Text(
+                                studentId,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(fontSize: 15),
+                              ),
                               const SizedBox(height: 8),
                               const Text(
                                 'Tertarik pada pengembangan aplikasi mobile, UI/UX interaktif, dan integrasi data.',
                                 textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 13),
                               ),
                               const SizedBox(height: 10),
                               const Row(
@@ -95,8 +126,9 @@ class MyApp extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 2),
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: Colors.blue.shade50,
@@ -114,19 +146,19 @@ class MyApp extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       Row(
                         children: [
-                          stat('8', 'Widget', Icons.widgets),
+                          buildStatCard('8', 'Widget', Icons.widgets),
                           const SizedBox(width: 8),
-                          stat('4', 'Layout', Icons.view_quilt),
+                          buildStatCard('4', 'Layout', Icons.view_quilt),
                           const SizedBox(width: 8),
-                          stat('1', 'State', Icons.sync),
+                          buildStatCard('1', 'State', Icons.sync),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       const GreetingCard(),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       const Text(
                         'Daftar Topik (Collection Dart)',
                         style: TextStyle(
@@ -134,20 +166,44 @@ class MyApp extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '$completed dari ${topics.length} topik selesai',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       SizedBox(
-                        height: 260,
+                        height: 300,
                         child: ListView.builder(
                           itemCount: topics.length,
-                          itemBuilder: (c, i) {
-                            final t = topics[i];
-                            return ListTile(
-                              leading: Icon(
-                                t['done'] == true
-                                    ? Icons.check_circle
-                                    : Icons.circle_outlined,
+                          itemBuilder: (context, index) {
+                            final item = topics[index];
+                            final isDone = item['done'] == true;
+                            return Card(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 6,
                               ),
-                              title: Text(t['title'] as String),
-                              subtitle: Text(t['subtitle'] as String),
+                              child: ListTile(
+                                leading: Icon(
+                                  isDone ? Icons.check_circle : Icons.schedule,
+                                  color: isDone ? Colors.green : Colors.orange,
+                                ),
+                                title: Text(item['title'] as String),
+                                subtitle: Text(item['subtitle'] as String),
+                                trailing: Text(
+                                  isDone ? 'Selesai' : 'Belum',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: isDone
+                                        ? Colors.green
+                                        : Colors.orange,
+                                  ),
+                                ),
+                              ),
                             );
                           },
                         ),
@@ -166,47 +222,60 @@ class MyApp extends StatelessWidget {
 
 class GreetingCard extends StatefulWidget {
   const GreetingCard({super.key});
+
   @override
   State<GreetingCard> createState() => _GreetingCardState();
 }
 
 class _GreetingCardState extends State<GreetingCard> {
-  final ctrl = TextEditingController();
-  String msg = 'Belum ada pesan';
+  final TextEditingController controller = TextEditingController();
+  String message = 'Belum ada pesan';
+
   @override
   void dispose() {
-    ctrl.dispose();
+    controller.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(' - ', style: const TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          TextField(
-            controller: ctrl,
-            decoration: const InputDecoration(
-              labelText: 'Tulis catatan atau sapaan',
-              border: OutlineInputBorder(),
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 1.5,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '$studentId - $studentName',
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-          ),
-          const SizedBox(height: 10),
-          ElevatedButton(
-            onPressed: () => setState(() {
-              final s = ctrl.text.trim();
-              msg = s.isEmpty ? 'Input masih kosong' : s;
-            }),
-            child: const Text('Tampilkan'),
-          ),
-          const SizedBox(height: 10),
-          Text('Hasil: '),
-        ],
+            const SizedBox(height: 8),
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                labelText: 'Tulis catatan atau sapaan',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  final trimmed = controller.text.trim();
+                  message = trimmed.isEmpty ? 'Input masih kosong' : trimmed;
+                });
+              },
+              child: const Text('Tampilkan'),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Hasil: $message',
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
