@@ -1,0 +1,50 @@
+{
+    "student": {
+        "name": "I Kadek Agus Dwi Adnyana",
+        "nim": "2415051076",
+        "prodi": "S1 Pendidikan Teknik Informatika",
+        "role": "Mobile Programming Student",
+        "bio": "Tertarik pada pengembangan aplikasi mobile, UI/UX interaktif, dan integrasi data.",
+        "focus": "Flutter UI & Layout",
+        "avatar": "assets/images/profile.jpg"
+    },
+    "stats": [
+        {
+            "value": "8",
+            "label": "Widget",
+            "icon": "widgets"
+        },
+        {
+            "value": "4",
+            "label": "Layout",
+            "icon": "view_quilt"
+        },
+        {
+            "value": "1",
+            "label": "State",
+            "icon": "sync"
+        }
+    ],
+    "topics": [
+        {
+            "title": "Git & GitHub",
+            "subtitle": "Version control",
+            "done": true
+        },
+        {
+            "title": "Dart Fundamentals",
+            "subtitle": "Language basics",
+            "done": true
+        },
+        {
+            "title": "Flutter UI Fundamentals",
+            "subtitle": "Widgets & layout",
+            "done": false
+        },
+        {
+            "title": "2415051076 - I Kadek Agus Dwi Adnyana",
+            "subtitle": "Pemilik aplikasi",
+            "done": false
+        }
+    ]
+}
