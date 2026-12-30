@@ -6,16 +6,20 @@ import 'package:flutter/services.dart';
 const String studentName = 'I Kadek Agus Dwi Adnyana';
 const String studentId = '2415051076';
 
+typedef JsonMap = Map<String, dynamic>;
+typedef StudentFuture = Future<JsonMap>;
+
 void main() => runApp(const MyApp());
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
-  late Future studentDataFuture;
+  late StudentFuture studentDataFuture;
 
   @override
   void initState() {
@@ -23,13 +27,21 @@ class _MyAppState extends State<MyApp> {
     studentDataFuture = loadStudentData();
   }
 
-  Future loadStudentData() async {
+  void retryLoad() {
+    setState(() {
+      studentDataFuture = loadStudentData();
+    });
+  }
+
+  StudentFuture loadStudentData() async {
     final rawJson = await rootBundle.loadString(
       'assets/data/student_data.json',
     );
     final decoded = jsonDecode(rawJson);
-    if (decoded is Map<String, dynamic>) return decoded;
-    throw const FormatException('Format JSON student_data.json tidak valid');
+    if (decoded is! Map) {
+      throw const FormatException('Root JSON harus berupa objek.');
+    }
+    return JsonMap.from(decoded);
   }
 
   IconData resolveIcon(String? key) {
@@ -43,6 +55,26 @@ class _MyAppState extends State<MyApp> {
       default:
         return Icons.analytics;
     }
+  }
+
+  JsonMap toJsonMap(Object? source) {
+    if (source is Map) {
+      return JsonMap.from(source);
+    }
+    return <String, dynamic>{};
+  }
+
+  List<JsonMap> toJsonList(Object? source) {
+    if (source is! List) {
+      return <JsonMap>[];
+    }
+    final result = <JsonMap>[];
+    for (final item in source) {
+      if (item is Map) {
+        result.add(JsonMap.from(item));
+      }
+    }
+    return result;
   }
 
   Widget buildStatCard(String value, String label, IconData icon) {
@@ -76,7 +108,16 @@ class _MyAppState extends State<MyApp> {
       debugShowCheckedModeBanner: false,
       title: 'Flutter UI Fundamentals - $studentId',
       home: Scaffold(
-        appBar: AppBar(title: const Text('Flutter UI Fundamentals')),
+        appBar: AppBar(
+          title: const Text('Flutter UI Fundamentals'),
+          actions: [
+            IconButton(
+              tooltip: 'Muat ulang JSON',
+              onPressed: retryLoad,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
         body: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -92,8 +133,18 @@ class _MyAppState extends State<MyApp> {
                   future: studentDataFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(),
+                            SizedBox(height: 12),
+                            Text('Memuat student_data.json...'),
+                          ],
+                        ),
+                      );
                     }
+
                     if (snapshot.hasError) {
                       return Center(
                         child: Card(
@@ -118,11 +169,10 @@ class _MyAppState extends State<MyApp> {
                                   textAlign: TextAlign.center,
                                 ),
                                 const SizedBox(height: 12),
-                                ElevatedButton(
-                                  onPressed: () => setState(
-                                    () => studentDataFuture = loadStudentData(),
-                                  ),
-                                  child: const Text('Coba Lagi'),
+                                ElevatedButton.icon(
+                                  onPressed: retryLoad,
+                                  icon: const Icon(Icons.refresh),
+                                  label: const Text('Coba Lagi'),
                                 ),
                               ],
                             ),
@@ -131,12 +181,10 @@ class _MyAppState extends State<MyApp> {
                       );
                     }
 
-                    final data = snapshot.data ?? <String, dynamic>{};
-                    final student =
-                        (data['student'] as Map<String, dynamic>?) ??
-                        <String, dynamic>{};
-                    final rawStats = (data['stats'] as List<dynamic>?) ?? [];
-                    final rawTopics = (data['topics'] as List<dynamic>?) ?? [];
+                    final data = toJsonMap(snapshot.data);
+                    final student = toJsonMap(data['student']);
+                    final stats = toJsonList(data['stats']);
+                    final topics = toJsonList(data['topics']);
 
                     final name = (student['name'] as String?) ?? studentName;
                     final nim = (student['nim'] as String?) ?? studentId;
@@ -152,10 +200,6 @@ class _MyAppState extends State<MyApp> {
                         (student['avatar'] as String?) ??
                         'assets/images/profile.jpg';
 
-                    final topics = rawTopics
-                        .whereType()
-                        .map((e) => Map<String, dynamic>.from(e))
-                        .toList();
                     final completed = topics
                         .where((item) => item['done'] == true)
                         .length;
@@ -231,25 +275,24 @@ class _MyAppState extends State<MyApp> {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              for (int i = 0; i < rawStats.length; i++) ...[
-                                if (i > 0) const SizedBox(width: 8),
-                                buildStatCard(
-                                  '${(rawStats[i] as Map)['value'] ?? ''}',
-                                  '${(rawStats[i] as Map)['label'] ?? ''}',
-                                  resolveIcon(
-                                    (rawStats[i] as Map)['icon'] as String?,
+                          if (stats.isNotEmpty)
+                            Row(
+                              children: [
+                                for (int i = 0; i < stats.length; i++) ...[
+                                  if (i > 0) const SizedBox(width: 8),
+                                  buildStatCard(
+                                    '${stats[i]['value'] ?? ''}',
+                                    '${stats[i]['label'] ?? ''}',
+                                    resolveIcon(stats[i]['icon'] as String?),
                                   ),
-                                ),
+                                ],
                               ],
-                            ],
-                          ),
+                            ),
                           const SizedBox(height: 14),
                           const GreetingCard(),
                           const SizedBox(height: 14),
                           const Text(
-                            'Daftar Topik (JSON + FutureBuilder)',
+                            'Daftar Topik (JSON + Validasi State)',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -264,43 +307,56 @@ class _MyAppState extends State<MyApp> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          SizedBox(
-                            height: 300,
-                            child: ListView.builder(
-                              itemCount: topics.length,
-                              itemBuilder: (context, index) {
-                                final item = topics[index];
-                                final isDone = item['done'] == true;
-                                return Card(
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                    vertical: 6,
-                                  ),
-                                  child: ListTile(
-                                    leading: Icon(
-                                      isDone
-                                          ? Icons.check_circle
-                                          : Icons.schedule,
-                                      color: isDone
-                                          ? Colors.green
-                                          : Colors.orange,
+                          if (topics.isEmpty)
+                            const Card(
+                              child: Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Text(
+                                  'Belum ada data topik di student_data.json.',
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            )
+                          else
+                            SizedBox(
+                              height: 300,
+                              child: ListView.builder(
+                                itemCount: topics.length,
+                                itemBuilder: (context, index) {
+                                  final item = topics[index];
+                                  final isDone = item['done'] == true;
+                                  return Card(
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 6,
                                     ),
-                                    title: Text('${item['title'] ?? ''}'),
-                                    subtitle: Text('${item['subtitle'] ?? ''}'),
-                                    trailing: Text(
-                                      isDone ? 'Selesai' : 'Belum',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
+                                    child: ListTile(
+                                      leading: Icon(
+                                        isDone
+                                            ? Icons.check_circle
+                                            : Icons.schedule,
                                         color: isDone
                                             ? Colors.green
                                             : Colors.orange,
                                       ),
+                                      title: Text('${item['title'] ?? ''}'),
+                                      subtitle: Text(
+                                        '${item['subtitle'] ?? ''}',
+                                      ),
+                                      trailing: Text(
+                                        isDone ? 'Selesai' : 'Belum',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: isDone
+                                              ? Colors.green
+                                              : Colors.orange,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
+                                  );
+                                },
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     );
@@ -317,6 +373,7 @@ class _MyAppState extends State<MyApp> {
 
 class GreetingCard extends StatefulWidget {
   const GreetingCard({super.key});
+
   @override
   State<GreetingCard> createState() => _GreetingCardState();
 }
